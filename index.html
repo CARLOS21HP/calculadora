@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💪 Calculadora IMC</title>
+  <style>
+    /* 🎨 ====== ESTILOS GENERALES ====== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #d4fc79, #96e6a1);
+    }
+
+    .contenedor {
+      background-color: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+    }
+
+    h1 {
+      color: #2d6a4f;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: 600;
+      color: #333;
+      display: block;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-top: 5px;
+      font-size: 1em;
+    }
+
+    button {
+      background-color: #2d6a4f;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      margin-top: 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1em;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #40916c;
+    }
+
+    .resultado {
+      margin-top: 20px;
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+
+    .interpretacion {
+      margin-top: 10px;
+      font-size: 1em;
+    }
+
+    /* 🌈 Barra de progreso */
+    .barra-contenedor {
+      background: #eee;
+      height: 15px;
+      border-radius: 10px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .barra-progreso {
+      height: 100%;
+      width: 0%;
+      transition: width 0.5s ease, background-color 0.5s ease;
+    }
+
+    /* 🧾 Historial */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #2d6a4f;
+      color: white;
+    }
+
+    @media (max-width: 500px) {
+      .contenedor {
+        padding: 15px;
+      }
+      h1 {
+        font-size: 1.5em;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="contenedor">
+    <h1>Calculadora IMC</h1>
+
+    <!-- 📋 FORMULARIO -->
+    <form id="formIMC">
+      <label for="peso">Peso (kg):</label>
+      <input type="number" id="peso" placeholder="Ej: 70" step="0.1">
+
+      <label for="altura">Altura (m):</label>
+      <input type="number" id="altura" placeholder="Ej: 1.75" step="0.01">
+
+      <button type="submit">Calcular IMC</button>
+    </form>
+
+    <!-- 📊 RESULTADOS -->
+    <div class="resultado" id="resultado"></div>
+    <div class="interpretacion" id="interpretacion"></div>
+
+    <!-- 🌈 Barra de progreso -->
+    <div class="barra-contenedor">
+      <div class="barra-progreso" id="barraProgreso"></div>
+    </div>
+
+    <!-- 🧾 HISTORIAL -->
+    <table id="historialTabla">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Peso (kg)</th>
+          <th>Altura (m)</th>
+          <th>IMC</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    // =======================
+    // 🎯 LÓGICA JAVASCRIPT
+    // =======================
+
+    const formIMC = document.getElementById("formIMC");
+    const resultado = document.getElementById("resultado");
+    const interpretacion = document.getElementById("interpretacion");
+    const barraProgreso = document.getElementById("barraProgreso");
+    const tablaHistorial = document.querySelector("#historialTabla tbody");
+
+    let historial = [];
+
+    formIMC.addEventListener("submit", function(event) {
+      event.preventDefault(); // Evita que se recargue la página
+
+      // 1️⃣ Capturar valores
+      const peso = parseFloat(document.getElementById("peso").value);
+      const altura = parseFloat(document.getElementById("altura").value);
+
+      // 2️⃣ Validar entradas
+      if (isNaN(peso) || isNaN(altura) || peso <= 0 || altura <= 0) {
+        alert("Por favor, ingresa valores válidos y positivos.");
+        return;
+      }
+
+      // 3️⃣ Calcular IMC
+      const imc = peso / (altura * altura);
+      const imcRedondeado = imc.toFixed(2);
+
+      // 4️⃣ Interpretar IMC
+      let estado = "";
+      let color = "";
+
+      if (imc < 18.5) {
+        estado = "Bajo peso";
+        color = "#00b4d8";
+      } else if (imc < 25) {
+        estado = "Peso normal";
+        color = "#38b000";
+      } else if (imc < 30) {
+        estado = "Sobrepeso";
+        color = "#f9c74f";
+      } else {
+        estado = "Obesidad";
+        color = "#d62828";
+      }
+
+      // 5️⃣ Mostrar resultados
+      resultado.textContent = `Tu IMC es: ${imcRedondeado}`;
+      resultado.style.color = color;
+      interpretacion.textContent = `Categoría: ${estado}`;
+
+      // 6️⃣ Actualizar barra de progreso
+      let ancho = Math.min((imc / 40) * 100, 100);
+      barraProgreso.style.width = ancho + "%";
+      barraProgreso.style.backgroundColor = color;
+
+      // 7️⃣ Guardar en historial (máx 5 registros)
+      historial.unshift({ peso, altura, imc: imcRedondeado, estado });
+      if (historial.length > 5) historial.pop();
+
+      actualizarHistorial();
+    });
+
+    // 📜 Función para mostrar historial en tabla
+    function actualizarHistorial() {
+      tablaHistorial.innerHTML = "";
+      historial.forEach((registro, index) => {
+        const fila = `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${registro.peso}</td>
+            <td>${registro.altura}</td>
+            <td>${registro.imc}</td>
+            <td>${registro.estado}</td>
+          </tr>`;
+        tablaHistorial.innerHTML += fila;
+      });
+    }
+  </script>
+
+</body>
+</html>
